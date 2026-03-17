@@ -1,0 +1,56 @@
+[
+  {
+    "year": "2024-2025",
+    "title": "Executive Body Panel",
+    "members": [
+      {
+        "name": "Moinul Haque Najim",
+        "role": "President",
+        "image": "../assets/images/alumni/najim.jpg",
+        "linkedin": "https://linkedin.com/in/najim"
+      },
+      {
+        "name": "Md Galib Ahasan",
+        "role": "Vice President",
+        "image": "../assets/images/alumni/galib.jpg"
+      },
+      {
+        "name": "Mohibul Hasan Tarek",
+        "role": "General Secretary",
+        "image": "../assets/images/alumni/tarek.jpg"
+      },
+      {
+        "name": "Md Abdullah Almoon",
+        "role": "Treasurer",
+        "image": "../assets/images/alumni/almoon.jpg"
+      }
+    ]
+  },
+
+  {
+    "year": "2023-2024",
+    "title": "Executive Body Panel",
+    "members": [
+      {
+        "name": "Rahim Ahmed",
+        "role": "President",
+        "image": "../assets/images/alumni/rahim.jpg"
+      },
+      {
+        "name": "Nusrat Karim",
+        "role": "Vice President",
+        "image": "../assets/images/alumni/nusrat.jpg"
+      },
+      {
+        "name": "Tanvir Hasan",
+        "role": "General Secretary",
+        "image": "../assets/images/alumni/tanvir.jpg"
+      },
+      {
+        "name": "Farhan Rahman",
+        "role": "Treasurer",
+        "image": "../assets/images/alumni/farhan.jpg"
+      }
+    ]
+  }
+]
