@@ -10,8 +10,8 @@ async function loadExecutives() {
 
     let executives = result.data || [];
 
-    // Detect homepage
-    const isHome = window.location.pathname.includes("index.html");
+    // ✅ NEW: Detect homepage using data attribute (consistent system)
+    const isHome = document.body.dataset.page === "home";
 
     // Homepage → show President, GS, VP only
     if (isHome) {

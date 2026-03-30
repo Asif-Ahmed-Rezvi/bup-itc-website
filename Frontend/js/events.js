@@ -14,8 +14,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let events = result.data || [];
 
-    const isHome = window.location.pathname.includes("index");
+    // ✅ NEW: detect page using data attribute
+    const isHome = document.body.dataset.page === "home";
 
+    // ✅ Limit events on homepage
     if (isHome) {
       events = events.slice(0, 3);
     }
@@ -23,7 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     container.innerHTML = "";
 
     events.forEach(event => {
-      const card = createEventCard(event);
+      const card = createEventCard(event, isHome);
       container.appendChild(card);
     });
 

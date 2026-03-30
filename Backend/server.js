@@ -3,10 +3,21 @@ const cors = require("cors");
 
 const connectDB = require("./config/db");
 
+/* Public routes */
 const eventsRoutes = require("./routes/events");
 const pressRoutes = require("./routes/press");
 const executivesRoutes = require("./routes/executives");
 const alumniRoutes = require("./routes/alumni");
+
+/* Public API routes */
+const registrationRoutes = require("./routes/registration");
+const settingsRoutes = require("./routes/settings");
+
+/* Admin authentication route */
+const adminRoutes = require("./routes/admin");
+
+/* Admin feature routes */
+const adminRegistrationsRoutes = require("./admin/routes/adminRegistrations");
 
 const app = express();
 
@@ -14,21 +25,30 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-/* Connect to MongoDB */
+/* Connect MongoDB */
 connectDB();
 
-/* API Routes */
+/* Public API routes */
 app.use("/api/events", eventsRoutes);
 app.use("/api/press", pressRoutes);
 app.use("/api/executives", executivesRoutes);
 app.use("/api/alumni", alumniRoutes);
 
-/* Health check route */
+app.use("/api/registration", registrationRoutes);
+app.use("/api/settings", settingsRoutes);
+
+/* Admin login route */
+app.use("/admin", adminRoutes);
+
+/* Admin protected routes */
+app.use("/admin/registrations", adminRegistrationsRoutes);
+
+/* Health check */
 app.get("/", (req, res) => {
   res.send("BUP ITC Backend Running");
 });
 
-/* Handle unknown routes */
+/* 404 handler */
 app.use((req, res) => {
   res.status(404).json({
     success: false,

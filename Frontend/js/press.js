@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let press = result.data || [];
 
-    const isHome = window.location.pathname.includes("index");
+    // ✅ NEW: detect page using data attribute
+    const isHome = document.body.dataset.page === "home";
 
     if (isHome) {
       press = press.slice(0, 2);
@@ -22,8 +23,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     container.innerHTML = "";
 
+    // ✅ PASS isHome
     press.forEach(item => {
-      const card = createPressCard(item);
+      const card = createPressCard(item, isHome);
       container.appendChild(card);
     });
 
