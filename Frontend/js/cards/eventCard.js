@@ -4,43 +4,51 @@ let status = "Upcoming";
 let statusClass = "bg-blue-600";
 
 if (event.date) {
-const today = new Date();
-const eventDate = new Date(event.date);
+  const today = new Date();
+  const eventDate = new Date(event.date);
 
-if (eventDate < today) {
-status = "Completed";
-statusClass = "bg-gray-600";
-}
+  if (eventDate < today) {
+    status = "Completed";
+    statusClass = "bg-gray-600";
+  }
 }
 
 let tagsHTML = "";
 
 if (event.tags && event.tags.length > 0) {
 
-const visibleTags = event.tags.slice(0,3);
-const remaining = event.tags.length - visibleTags.length;
+  const visibleTags = event.tags.slice(0, 3);
+  const remaining = event.tags.length - visibleTags.length;
 
-visibleTags.forEach(tag => {
+  visibleTags.forEach(tag => {
+    tagsHTML += `
+      <span class="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded-md">
+        ${tag}
+      </span>
+    `;
+  });
 
-tagsHTML += `
-<span class="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded-md">
-${tag}
-</span>
-`;
-
-});
-
-if (remaining > 0) {
-
-tagsHTML += `
-<span class="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded-md">
-+${remaining}
-</span>
-`;
+  if (remaining > 0) {
+    tagsHTML += `
+      <span class="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded-md">
+        +${remaining}
+      </span>
+    `;
+  }
 
 }
 
-}
+// ✅ FIX: backend base URL
+const API_BASE =
+  (window.location.hostname === "localhost" ||
+   window.location.hostname === "127.0.0.1")
+    ? "http://localhost:3000"
+    : window.location.origin;
+
+// ✅ FIX: correct image URL
+const imageUrl = event.image
+  ? `${API_BASE}${event.image}`
+  : "https://picsum.photos/600/400";
 
 const card = document.createElement("div");
 
@@ -52,8 +60,13 @@ card.innerHTML = `
 
 <div class="relative h-48 overflow-hidden">
 
-<img src="${event.image || 'https://picsum.photos/600/400'}"
-class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+<img 
+  src="${imageUrl}"
+  alt="event image"
+  loading="lazy"
+  class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+  onerror="this.onerror=null; this.src='https://picsum.photos/600/400';"
+/>
 
 <span class="absolute top-3 right-3 text-xs px-3 py-1 rounded-full text-white ${statusClass}">
 ${status}
@@ -64,7 +77,7 @@ ${status}
 <div class="p-6">
 
 <h3 class="text-xl font-semibold ${isHome ? 'text-gray-900' : 'text-blue-400'} mb-2">
-${event.title}
+${event.title || "Untitled Event"}
 </h3>
 
 <p class="text-sm ${isHome ? 'text-gray-500' : 'text-gray-400'} mb-4">

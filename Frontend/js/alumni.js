@@ -15,20 +15,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     container.innerHTML = "";
 
-    /* GROUP BY BATCH */
-
+    /* ================= GROUP BY BATCH ================= */
     const groups = {};
 
     alumni.forEach(person => {
-      if (!groups[person.batch]) groups[person.batch] = [];
-      groups[person.batch].push(person);
+      const batch = person.batch || "Unknown";
+      if (!groups[batch]) groups[batch] = [];
+      groups[batch].push(person);
     });
 
     const batches = Object.keys(groups).sort().reverse();
 
-    /* BUILD PANELS */
-
-    batches.forEach(batch => {
+    /* ================= BUILD PANELS ================= */
+    batches.forEach((batch, index) => {
 
       const members = groups[batch];
 
@@ -41,35 +40,47 @@ document.addEventListener("DOMContentLoaded", async () => {
         text-left text-white font-semibold text-lg
         hover:bg-gray-800 transition">
 
-          <span>${batch} — Executive Body Panel</span>
+          <span>${batch} — Alumni Panel</span>
           <span class="text-blue-400 text-xl">▼</span>
 
         </button>
 
-        <div class="hidden p-6 grid md:grid-cols-3 sm:grid-cols-2 gap-8"></div>
+        <div class="${index === 0 ? '' : 'hidden'} p-6 grid md:grid-cols-3 sm:grid-cols-2 gap-8"></div>
       `;
 
       const cardsContainer = panel.querySelector("div");
 
-      /* CREATE CARDS USING SAME EXECUTIVE COMPONENT */
-
+      /* ================= CREATE CARDS ================= */
       members.forEach(member => {
+
+        const API_BASE =
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1"
+            ? "http://localhost:3000"
+            : window.location.origin;
+
+        const imageUrl = member.image
+          ? member.image.startsWith("/uploads")
+            ? `${API_BASE}${member.image}`
+            : member.image
+          : "../assets/images/executives/default.jpg";
+
         const card = createExecutiveCard({
           name: member.name,
           position: member.position,
-          image: member.image,
+          image: imageUrl,
           linkedin: member.linkedin
         });
 
         cardsContainer.appendChild(card);
+
       });
 
       container.appendChild(panel);
 
     });
 
-    /* ACCORDION (ONE PANEL OPEN) */
-
+    /* ================= ACCORDION ================= */
     const buttons = container.querySelectorAll("button");
 
     buttons.forEach(btn => {
@@ -77,7 +88,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       btn.addEventListener("click", () => {
 
         const content = btn.nextElementSibling;
-
         const allPanels = container.querySelectorAll("button + div");
 
         allPanels.forEach(panel => {

@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const connectDB = require("./config/db");
 
@@ -18,6 +19,10 @@ const adminRoutes = require("./routes/admin");
 
 /* Admin feature routes */
 const adminRegistrationsRoutes = require("./admin/routes/adminRegistrations");
+const adminEventsRoutes = require("./admin/routes/adminEvents");
+const adminPressRoutes = require("./admin/routes/adminPress");
+const adminExecutivesRoutes = require("./admin/routes/adminExecutives");
+const adminAlumniRoutes = require("./admin/routes/adminAlumni"); // ✅ ADD THIS
 
 const app = express();
 
@@ -27,6 +32,9 @@ app.use(express.json());
 
 /* Connect MongoDB */
 connectDB();
+
+/* ✅ Serve uploaded images */
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 /* Public API routes */
 app.use("/api/events", eventsRoutes);
@@ -42,6 +50,10 @@ app.use("/admin", adminRoutes);
 
 /* Admin protected routes */
 app.use("/admin/registrations", adminRegistrationsRoutes);
+app.use("/admin/events", adminEventsRoutes);
+app.use("/admin/press", adminPressRoutes);
+app.use("/admin/executives", adminExecutivesRoutes);
+app.use("/admin/alumni", adminAlumniRoutes); // ✅ ADD THIS
 
 /* Health check */
 app.get("/", (req, res) => {

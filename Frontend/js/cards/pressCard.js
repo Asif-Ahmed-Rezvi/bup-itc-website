@@ -1,18 +1,36 @@
 export function createPressCard(item, isHome) {
 
+const API_BASE =
+  (window.location.hostname === "localhost" ||
+   window.location.hostname === "127.0.0.1")
+    ? "http://localhost:3000"
+    : window.location.origin;
+
+const imageUrl = item.image
+  ? `${API_BASE}${item.image}`
+  : "https://picsum.photos/600/400";
+
+// 🔹 Truncate description (preview)
+const fullText = item.description || "";
+const shortText =
+  fullText.length > 120 ? fullText.slice(0, 120) + "..." : fullText;
+
+let expanded = false;
+
 const card = document.createElement("div");
 
 card.className = isHome
-? "bg-white rounded-2xl shadow-card-light hover:shadow-card-light-hover overflow-hidden transition transform hover:-translate-y-2 group"
-: "bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl shadow-card-dark hover:shadow-card-dark-hover overflow-hidden transition transform hover:-translate-y-2 group";
+? "bg-white rounded-2xl shadow-card-light overflow-hidden transition"
+: "bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl shadow-card-dark overflow-hidden transition";
 
 card.innerHTML = `
 
 <div class="h-48 overflow-hidden">
-
-<img src="${item.image || 'https://picsum.photos/600/400'}"
-class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-
+  <img 
+    src="${imageUrl}"
+    class="w-full h-full object-cover transition duration-500"
+    onerror="this.onerror=null; this.src='https://picsum.photos/600/400';"
+  />
 </div>
 
 <div class="p-6">
@@ -24,31 +42,46 @@ ${isHome ? 'bg-blue-100 text-blue-700' : 'bg-blue-500/20 text-blue-300'}">
 ${item.category || "Announcement"}
 </span>
 
-<span class="text-sm ${isHome ? 'text-gray-400' : 'text-gray-400'}">
+<span class="text-sm text-gray-400">
 ${item.date}
 </span>
 
 </div>
 
 <h3 class="text-xl font-semibold mb-3
-${isHome ? 'text-gray-900 group-hover:text-blue-600' : 'text-white group-hover:text-blue-400'} transition">
+${isHome ? 'text-gray-900' : 'text-white'}">
 ${item.title}
 </h3>
 
-<p class="text-sm mb-6
+<p id="desc" class="text-sm mb-4
 ${isHome ? 'text-gray-600' : 'text-gray-300'}">
-${item.description}
+${shortText}
 </p>
 
-<a href="press.html"
+<button id="toggleBtn"
 class="font-semibold text-sm
-${isHome ? 'text-blue-600 hover:text-blue-800' : 'text-blue-400 hover:text-blue-300'} transition">
+${isHome ? 'text-blue-600 hover:text-blue-800' : 'text-blue-400 hover:text-blue-300'}">
 Read More →
-</a>
+</button>
 
 </div>
 `;
 
-return card;
+const desc = card.querySelector("#desc");
+const btn = card.querySelector("#toggleBtn");
 
+// 🔥 Toggle expand/collapse
+btn.addEventListener("click", () => {
+  expanded = !expanded;
+
+  if (expanded) {
+    desc.textContent = fullText;
+    btn.textContent = "Show Less ↑";
+  } else {
+    desc.textContent = shortText;
+    btn.textContent = "Read More →";
+  }
+});
+
+return card;
 }

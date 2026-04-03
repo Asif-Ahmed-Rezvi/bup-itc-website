@@ -1,14 +1,35 @@
 export function createExecutiveCard(person, isHome) {
 
+const API_BASE =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3000"
+    : window.location.origin;
+
+// ✅ FIX: handle backend image path
+const imageUrl = person.image
+  ? person.image.startsWith("/uploads")
+    ? `${API_BASE}${person.image}`
+    : person.image
+  : "../assets/images/executives/default.jpg";
+
+// ✅ FIX: normalize LinkedIn URL
+const linkedinUrl = person.linkedin
+  ? (person.linkedin.startsWith("http://") || person.linkedin.startsWith("https://")
+      ? person.linkedin
+      : `https://${person.linkedin}`)
+  : null;
+
 const card = document.createElement("div");
 
 card.className = isHome
-? "bg-white rounded-2xl shadow-card-light hover:shadow-card-light-hover overflow-hidden transition transform hover:-translate-y-2 group"
-: "bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl shadow-card-dark hover:shadow-card-dark-hover overflow-hidden transition transform hover:-translate-y-2 group";
+  ? "bg-white rounded-2xl shadow-card-light hover:shadow-card-light-hover overflow-hidden transition transform hover:-translate-y-2 group"
+  : "bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl shadow-card-dark hover:shadow-card-dark-hover overflow-hidden transition transform hover:-translate-y-2 group";
 
-const linkedinButton = person.linkedin
-? `
-<a href="${person.linkedin}" target="_blank"
+// ✅ UPDATED LinkedIn button
+const linkedinButton = linkedinUrl
+  ? `
+<a href="${linkedinUrl}" target="_blank" rel="noopener noreferrer"
 class="absolute top-3 right-3 bg-blue-600 hover:bg-blue-700 p-2 rounded-full shadow-lg transition">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 fill="white" viewBox="0 0 24 24">
@@ -20,16 +41,17 @@ fill="white" viewBox="0 0 24 24">
 </svg>
 </a>
 `
-: "";
+  : "";
 
 card.innerHTML = `
 
 <div class="relative overflow-hidden">
 
 <img
-src="${person.image || '../assets/images/executives/default.jpg'}"
+src="${imageUrl}"
 alt="${person.name}"
 class="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
+onerror="this.onerror=null; this.src='../assets/images/executives/default.jpg';"
 />
 
 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -49,7 +71,7 @@ ${person.name}
 </p>
 
 <p class="${isHome ? 'text-gray-600' : 'text-gray-300'} text-sm mt-2">
-${person.position}
+${person.position || ""}
 </p>
 
 </div>
