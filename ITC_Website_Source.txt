@@ -1,0 +1,737 @@
+# BUP Information Technology Club Management Website
+
+## 1. Project Overview
+
+The BUP Information Technology Club Management Website is a full-stack web application developed for managing the activities, members, events, publications, and administrative operations of the BUP Information Technology Club.
+
+The system provides both public-facing functionalities and an admin management panel. Visitors can browse club information, events, executive members, press releases, alumni information, and registration status. Administrators can securely manage all dynamic content through a protected dashboard.
+
+The project follows a client-server architecture where:
+
+* The frontend handles the user interface and user interaction.
+* The backend handles APIs, authentication, database operations, and business logic.
+* MongoDB stores all dynamic data.
+
+---
+
+# 2. Project Objectives
+
+The main objectives of this project are:
+
+* To digitalize the management system of the BUP Information Technology Club.
+* To provide a centralized platform for managing events, registrations, alumni, executives, and press releases.
+* To reduce manual data handling.
+* To create a responsive and user-friendly website.
+* To implement secure admin authentication and protected management features.
+* To demonstrate practical implementation of full-stack web development concepts.
+
+---
+
+# 3. Technologies Used
+
+| Technology           | Purpose                        |
+| -------------------- | ------------------------------ |
+| HTML5                | Page structure                 |
+| CSS3                 | Styling and responsiveness     |
+| JavaScript           | Dynamic frontend functionality |
+| Node.js              | Backend runtime environment    |
+| Express.js           | Backend framework              |
+| MongoDB              | Database management            |
+| Mongoose             | MongoDB object modeling        |
+| JWT (JSON Web Token) | Authentication                 |
+| bcryptjs             | Password hashing               |
+| Multer               | File upload handling           |
+| CORS                 | Cross-origin communication     |
+| Git & GitHub         | Version control                |
+
+---
+
+# 4. System Architecture
+
+The project is divided into three major sections:
+
+## 4.1 Frontend
+
+The frontend contains all public-facing pages and reusable UI components.
+
+### Main Frontend Features
+
+* Dynamic event rendering
+* Executive member display
+* Press/news display
+* Registration status checking
+* Interactive homepage
+* Reusable navbar and footer components
+* Animated UI effects
+
+### Frontend Structure
+
+```
+Frontend/
+│
+├── components/
+│   ├── footer.js
+│   ├── hero.js
+│   └── navbar.js
+│
+├── js/
+│   ├── api.js
+│   ├── events.js
+│   ├── executives.js
+│   ├── alumni.js
+│   ├── press.js
+│   ├── join.js
+│   ├── checkStatus.js
+│   ├── particles.js
+│   ├── terminal.js
+│   ├── stats.js
+│   └── cards/
+│       ├── eventCard.js
+│       ├── executiveCard.js
+│       └── pressCard.js
+│
+└── pages/
+    ├── index.html
+    ├── about.html
+    ├── events.html
+    ├── executive.html
+    ├── alumni.html
+    ├── press.html
+    ├── join.html
+    └── check-status.html
+```
+
+---
+
+## 4.2 Backend
+
+The backend manages:
+
+* REST APIs
+* Database communication
+* Authentication
+* CRUD operations
+* File uploads
+* Admin authorization
+
+### Backend Structure
+
+```
+Backend/
+│
+├── config/
+│   └── db.js
+│
+├── controllers/
+│   ├── adminController.js
+│   ├── alumniController.js
+│   ├── eventsController.js
+│   ├── executivesController.js
+│   ├── pressController.js
+│   ├── registrationController.js
+│   └── settingsController.js
+│
+├── models/
+│   ├── Admin.js
+│   ├── Alumni.js
+│   ├── Event.js
+│   ├── Executive.js
+│   ├── Press.js
+│   ├── Registration.js
+│   └── Settings.js
+│
+├── routes/
+│   ├── admin.js
+│   ├── alumni.js
+│   ├── events.js
+│   ├── executives.js
+│   ├── press.js
+│   ├── registration.js
+│   └── settings.js
+│
+├── admin/
+│   ├── middleware/
+│   │   └── adminAuth.js
+│   │
+│   ├── controllers/
+│   └── routes/
+│
+├── utils/
+│   └── responseHandler.js
+│
+├── server.js
+└── createAdmin.js
+```
+
+---
+
+## 4.3 Admin Panel
+
+The admin panel is a separate management interface that allows administrators to manage all dynamic data.
+
+### Admin Functionalities
+
+* Admin login authentication
+* Event management
+* Executive management
+* Alumni management
+* Press/news management
+* Registration management
+* Dashboard protection
+
+### Admin Panel Structure
+
+```
+AdminPanel/
+│
+├── dashboard.html
+├── login.html
+├── events.html
+├── executives.html
+├── alumni.html
+├── press.html
+├── registrations.html
+│
+├── js/
+│   ├── adminApi.js
+│   ├── authCheck.js
+│   ├── login.js
+│   ├── eventsAdmin.js
+│   ├── executivesAdmin.js
+│   ├── alumniAdmin.js
+│   ├── pressAdmin.js
+│   ├── registrationsAdmin.js
+│   └── settingsAdmin.js
+│
+└── components/
+    └── sidebar.js
+```
+
+---
+
+# 5. Database Design
+
+The project uses MongoDB as the database.
+
+## Main Collections
+
+### 5.1 Admin Collection
+
+Stores administrator login credentials.
+
+Fields:
+
+* username
+* password
+
+---
+
+### 5.2 Event Collection
+
+Stores club event information.
+
+Fields:
+
+* title
+* description
+* image
+* date
+* venue
+* createdAt
+
+---
+
+### 5.3 Executive Collection
+
+Stores executive member details.
+
+Fields:
+
+* name
+* designation
+* image
+* social links
+* session
+
+---
+
+### 5.4 Alumni Collection
+
+Stores alumni information.
+
+Fields:
+
+* name
+* department
+* batch
+* designation
+* company
+
+---
+
+### 5.5 Press Collection
+
+Stores press/news information.
+
+Fields:
+
+* title
+* description
+* image
+* publicationDate
+
+---
+
+### 5.6 Registration Collection
+
+Stores user registration requests.
+
+Fields:
+
+* name
+* email
+* studentId
+* department
+* phone
+* status
+
+---
+
+### 5.7 Settings Collection
+
+Stores configurable website settings.
+
+Fields:
+
+* siteTitle
+* contactInfo
+* socialLinks
+* notices
+
+---
+
+# 6. Core Functionalities
+
+## 6.1 Public Event System
+
+The frontend fetches event data dynamically from backend APIs and displays them as event cards.
+
+### Workflow
+
+1. User opens Events page.
+2. Frontend sends API request.
+3. Backend retrieves events from MongoDB.
+4. Event data is returned as JSON.
+5. JavaScript dynamically renders event cards.
+
+---
+
+## 6.2 Executive Management System
+
+The system displays executive member information dynamically.
+
+### Features
+
+* Executive image display
+* Designation display
+* Dynamic card rendering
+* Backend-controlled content
+
+---
+
+## 6.3 Alumni Management System
+
+The alumni section allows administrators to manage alumni data.
+
+### Features
+
+* Add alumni
+* Edit alumni information
+* Delete alumni
+* Public alumni display
+
+---
+
+## 6.4 Press & Publication System
+
+The press system displays news and publication information.
+
+### Features
+
+* Add press releases
+* Upload press images
+* Dynamic frontend rendering
+* Manage publication information
+
+---
+
+## 6.5 Registration System
+
+Users can submit registration information.
+
+### Features
+
+* User registration form
+* Registration storage in MongoDB
+* Admin registration management
+* Registration status handling
+
+---
+
+## 6.6 Admin Authentication System
+
+The admin authentication system secures the management panel.
+
+### Authentication Workflow
+
+1. Admin enters username and password.
+2. Backend validates credentials.
+3. JWT token is generated.
+4. Token is stored in LocalStorage.
+5. Protected routes verify token before access.
+
+### Security Features
+
+* JWT authentication
+* Password hashing using bcryptjs
+* Protected admin routes
+* Unauthorized access prevention
+
+---
+
+# 7. API Structure
+
+## Public APIs
+
+| Method | Route             | Purpose              |
+| ------ | ----------------- | -------------------- |
+| GET    | /api/events       | Get all events       |
+| GET    | /api/executives   | Get executives       |
+| GET    | /api/alumni       | Get alumni           |
+| GET    | /api/press        | Get press/news       |
+| POST   | /api/registration | Submit registration  |
+| GET    | /api/settings     | Get website settings |
+
+---
+
+## Admin APIs
+
+| Method | Route                | Purpose            |
+| ------ | -------------------- | ------------------ |
+| POST   | /admin/login         | Admin login        |
+| POST   | /admin/events        | Create event       |
+| PUT    | /admin/events/:id    | Update event       |
+| DELETE | /admin/events/:id    | Delete event       |
+| POST   | /admin/executives    | Create executive   |
+| POST   | /admin/alumni        | Add alumni         |
+| POST   | /admin/press         | Add press/news     |
+| GET    | /admin/registrations | View registrations |
+
+---
+
+# 8. Important Source Files
+
+## 8.1 Backend/server.js
+
+Main backend entry point.
+
+Responsibilities:
+
+* Initialize Express server
+* Configure middleware
+* Connect MongoDB
+* Register API routes
+* Serve uploaded files
+* Handle errors
+
+---
+
+## 8.2 Backend/config/db.js
+
+Handles MongoDB connection using Mongoose.
+
+Responsibilities:
+
+* Database connection
+* Connection error handling
+
+---
+
+## 8.3 Backend/models/
+
+Contains database schemas.
+
+Responsibilities:
+
+* Define collection structure
+* Data validation
+* Database modeling
+
+---
+
+## 8.4 Backend/controllers/
+
+Contains business logic.
+
+Responsibilities:
+
+* Handle requests
+* Process database operations
+* Send responses
+
+---
+
+## 8.5 Backend/routes/
+
+Defines API endpoints.
+
+Responsibilities:
+
+* Route organization
+* Request forwarding to controllers
+
+---
+
+## 8.6 AdminPanel/js/authCheck.js
+
+Protects admin pages.
+
+Responsibilities:
+
+* Verify JWT token
+* Redirect unauthorized users
+
+---
+
+## 8.7 Frontend/js/api.js
+
+Central API configuration file.
+
+Responsibilities:
+
+* Store backend base URL
+* Handle API requests consistently
+
+---
+
+## 8.8 Frontend/js/cards/
+
+Contains reusable card generation logic.
+
+Responsibilities:
+
+* Dynamic HTML generation
+* Reusable UI rendering
+
+---
+
+# 9. Reusable Components
+
+The project follows reusable component architecture.
+
+## Reusable Components
+
+### Navbar Component
+
+File:
+`Frontend/components/navbar.js`
+
+Purpose:
+
+* Shared navigation across pages
+
+---
+
+### Footer Component
+
+File:
+`Frontend/components/footer.js`
+
+Purpose:
+
+* Shared footer content
+* Easy maintenance
+
+---
+
+### Hero Component
+
+File:
+`Frontend/components/hero.js`
+
+Purpose:
+
+* Homepage hero section rendering
+
+---
+
+# 10. Frontend Features
+
+## Responsive Design
+
+The website is designed to work on:
+
+* Desktop devices
+* Tablets
+* Mobile phones
+
+---
+
+## Dynamic Content Loading
+
+Data is loaded dynamically using JavaScript Fetch API.
+
+Examples:
+
+* Events
+* Executives
+* Press/news
+* Alumni
+
+---
+
+## Interactive Effects
+
+Implemented frontend effects include:
+
+* Particle animation
+* Terminal animation
+* Dynamic statistics section
+* Interactive hover effects
+
+---
+
+# 11. File Upload Handling
+
+The backend supports image uploads using Multer.
+
+Upload features include:
+
+* Event images
+* Executive images
+* Press images
+
+Uploaded files are stored and served through:
+
+```
+/uploads
+```
+
+---
+
+# 12. Authentication and Security
+
+## Security Measures
+
+* JWT token verification
+* Password hashing
+* Protected admin APIs
+* Route authorization
+* Restricted dashboard access
+
+---
+
+# 13. Error Handling
+
+The project includes:
+
+* API error responses
+* Route not found handling
+* Database connection error handling
+* Authentication failure handling
+
+---
+
+# 14. Development Challenges
+
+## Challenge 1: Frontend-Backend Integration
+
+Problem:
+Frontend failed to fetch backend data correctly.
+
+Solution:
+
+* Fixed API endpoints
+* Corrected Fetch API usage
+* Implemented proper asynchronous handling
+
+---
+
+## Challenge 2: Admin Route Protection
+
+Problem:
+Dashboard pages were accessible without login.
+
+Solution:
+
+* Implemented token checking
+* Added redirect mechanism
+* Protected admin routes
+
+---
+
+## Challenge 3: Dynamic Rendering
+
+Problem:
+Dynamically loaded cards were not rendering correctly.
+
+Solution:
+
+* Improved DOM manipulation logic
+* Added reusable card generation functions
+
+---
+
+## Challenge 4: Database Communication
+
+Problem:
+MongoDB connection issues occurred during development.
+
+Solution:
+
+* Fixed MongoDB URI configuration
+* Added proper connection handling
+
+---
+
+# 15. Future Improvements
+
+Possible future upgrades include:
+
+* Email verification system
+* User authentication for members
+* Online event registration
+* Event attendance tracking
+* Role-based admin access
+* Cloud deployment
+* Search and filtering system
+* Real-time notifications
+* Analytics dashboard
+
+---
+
+# 16. Learning Outcomes
+
+Through this project, the following concepts were learned and implemented:
+
+* Full-stack web development
+* REST API development
+* MongoDB database management
+* Authentication and authorization
+* CRUD operations
+* Frontend-backend integration
+* Dynamic UI rendering
+* Component-based frontend structure
+* File upload handling
+* Git and GitHub workflow
+* Debugging and problem solving
+
+---
+
+# 17. Conclusion
+
+The BUP Information Technology Club Management Website successfully provides a centralized digital platform for managing club activities and information. The project integrates frontend design, backend development, database management, and authentication into a complete full-stack application.
+
+The system improves management efficiency by allowing administrators to control website content dynamically while providing visitors with an interactive and responsive experience.
+
+This project demonstrates practical implementation of modern web development technologies and serves as a strong foundation for future expansion and deployment.

@@ -104,7 +104,8 @@ Join the Club
 <!-- Divider -->
 <div class="border-t border-blue-800 mt-12 pt-6 text-center text-gray-500 text-sm">
 
-© 2026 BUP IT Club. All rights reserved.
+© ${new Date().getFullYear()} BUP Info Tech Club. All rights reserved.<br>
+Developed by Asif Ahmed Rezvi.
 
 </div>
 
