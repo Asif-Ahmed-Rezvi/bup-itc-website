@@ -1,17 +1,9 @@
+import { resolveImageUrl } from "../api.js";
+
 export function createExecutiveCard(person, isHome) {
-
-const API_BASE =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1"
-    ? "http://localhost:3000"
-    : window.location.origin;
-
-// ✅ FIX: handle backend image path
-const imageUrl = person.image
-  ? person.image.startsWith("/uploads")
-    ? `${API_BASE}${person.image}`
-    : person.image
-  : "../assets/images/executives/default.jpg";
+const fallbackImage = "../assets/images/executives/default.svg";
+const imageUrl = resolveImageUrl(person.image, fallbackImage);
+const departmentOrBatch = person.department || person.batch || "";
 
 // ✅ FIX: normalize LinkedIn URL
 const linkedinUrl = person.linkedin
@@ -51,7 +43,7 @@ card.innerHTML = `
 src="${imageUrl}"
 alt="${person.name}"
 class="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
-onerror="this.onerror=null; this.src='../assets/images/executives/default.jpg';"
+onerror="this.onerror=null; this.src='${fallbackImage}';"
 />
 
 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -67,7 +59,7 @@ ${person.name}
 </h3>
 
 <p class="${isHome ? 'text-blue-600' : 'text-blue-400'} text-sm mt-1">
-• ${person.batch || ""}
+• ${departmentOrBatch}
 </p>
 
 <p class="${isHome ? 'text-gray-600' : 'text-gray-300'} text-sm mt-2">

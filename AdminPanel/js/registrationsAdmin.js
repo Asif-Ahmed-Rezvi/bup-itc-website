@@ -21,6 +21,7 @@ async function load() {
         <p class="text-sm">ID: ${r.studentId}</p>
         <p class="text-sm">Dept: ${r.department}</p>
         <p class="text-sm">Batch: ${r.batch}</p>
+        <p class="text-sm"><b>Portfolio:</b> ${r.portfolio || "-"}</p>
 
         <p class="mt-3 text-sm"><b>Skills:</b> ${r.skills || "-"}</p>
         <p class="text-sm"><b>Motivation:</b> ${r.motivation}</p>

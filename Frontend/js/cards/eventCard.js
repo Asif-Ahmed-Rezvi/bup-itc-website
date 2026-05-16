@@ -1,3 +1,23 @@
+import { resolveImageUrl } from "../api.js";
+
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) {
+    return tags
+      .flatMap(tag => String(tag).split(","))
+      .map(tag => tag.trim())
+      .filter(Boolean);
+  }
+
+  if (typeof tags === "string") {
+    return tags
+      .split(",")
+      .map(tag => tag.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+}
+
 export function createEventCard(event, isHome) {
 
 let status = "Upcoming";
@@ -14,11 +34,12 @@ if (event.date) {
 }
 
 let tagsHTML = "";
+const tags = normalizeTags(event.tags);
 
-if (event.tags && event.tags.length > 0) {
+if (tags.length > 0) {
 
-  const visibleTags = event.tags.slice(0, 3);
-  const remaining = event.tags.length - visibleTags.length;
+  const visibleTags = tags.slice(0, 3);
+  const remaining = tags.length - visibleTags.length;
 
   visibleTags.forEach(tag => {
     tagsHTML += `
@@ -38,17 +59,7 @@ if (event.tags && event.tags.length > 0) {
 
 }
 
-// ✅ FIX: backend base URL
-const API_BASE =
-  (window.location.hostname === "localhost" ||
-   window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3000"
-    : window.location.origin;
-
-// ✅ FIX: correct image URL
-const imageUrl = event.image
-  ? `${API_BASE}${event.image}`
-  : "https://picsum.photos/600/400";
+const imageUrl = resolveImageUrl(event.image, "https://picsum.photos/600/400");
 
 const card = document.createElement("div");
 
@@ -112,7 +123,7 @@ ${tagsHTML}
 
 </div>
 
-<a href="events.html"
+<a href="event-details.html?id=${event._id}"
 class="inline-block bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
 View Details
 </a>

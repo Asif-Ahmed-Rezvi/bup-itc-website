@@ -7,12 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!container) return;
 
   try {
-
-    const result = await getPress();
-
-    if (!result.success) throw new Error("Failed to fetch press");
-
-    let press = result.data || [];
+    let press = await getPress();
 
     // ✅ NEW: detect page using data attribute
     const isHome = document.body.dataset.page === "home";

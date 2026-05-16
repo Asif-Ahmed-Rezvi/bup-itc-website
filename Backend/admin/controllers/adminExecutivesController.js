@@ -1,4 +1,12 @@
 const Executive = require("../../models/Executive");
+const {
+  getUploadedImagePath,
+  removeUploadedFile
+} = require("../../utils/uploadFiles");
+
+function getDepartment(req) {
+  return req.body.department || req.body.batch || "";
+}
 
 // GET all
 exports.getAllExecutivesAdmin = async (req, res) => {
@@ -14,6 +22,11 @@ exports.getAllExecutivesAdmin = async (req, res) => {
 exports.getSingleExecutiveAdmin = async (req, res) => {
   try {
     const data = await Executive.findById(req.params.id);
+
+    if (!data) {
+      return res.status(404).json({ message: "Executive not found" });
+    }
+
     res.json(data);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -22,42 +35,73 @@ exports.getSingleExecutiveAdmin = async (req, res) => {
 
 // CREATE
 exports.createExecutiveAdmin = async (req, res) => {
-  try {
-    const imagePath = req.file ? `/uploads/${req.file.filename}` : "";
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
 
+  try {
     const exec = new Executive({
       name: req.body.name,
       position: req.body.position,
-      department: req.body.department,
+      department: getDepartment(req),
       linkedin: req.body.linkedin,
       image: imagePath
     });
 
     const saved = await exec.save();
+    shouldCleanupNewImage = false;
 
-    res.status(201).json({ message: "Created", data: saved });
+    res.status(201).json(saved);
   } catch (err) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: err.message });
   }
 };
 
 // UPDATE
 exports.updateExecutiveAdmin = async (req, res) => {
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
+
   try {
-    let updateData = { ...req.body };
+    const existingExecutive = await Executive.findById(req.params.id);
+
+    if (!existingExecutive) {
+      await removeUploadedFile(imagePath);
+      return res.status(404).json({ message: "Executive not found" });
+    }
+
+    const updateData = {
+      name: req.body.name,
+      position: req.body.position,
+      department: getDepartment(req),
+      linkedin: req.body.linkedin
+    };
 
     if (req.file) {
-      updateData.image = `/uploads/${req.file.filename}`;
+      updateData.image = imagePath;
     }
 
     const updated = await Executive.findByIdAndUpdate(
       req.params.id,
       updateData,
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
 
-    res.json({ message: "Updated", data: updated });
+    if (req.file) {
+      shouldCleanupNewImage = false;
+      await removeUploadedFile(existingExecutive.image);
+    }
+
+    res.json(updated);
   } catch (err) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -65,7 +109,14 @@ exports.updateExecutiveAdmin = async (req, res) => {
 // DELETE
 exports.deleteExecutiveAdmin = async (req, res) => {
   try {
-    await Executive.findByIdAndDelete(req.params.id);
+    const deleted = await Executive.findByIdAndDelete(req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Executive not found" });
+    }
+
+    await removeUploadedFile(deleted.image);
+
     res.json({ message: "Deleted" });
   } catch (err) {
     res.status(500).json({ message: err.message });

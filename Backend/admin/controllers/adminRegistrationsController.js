@@ -26,8 +26,15 @@ exports.updateRegistrationStatus = async (req, res) => {
     const updated = await Registration.findByIdAndUpdate(
       req.params.id,
       { status },
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
+
+    if (!updated) {
+      return res.status(404).json({ message: "Application not found" });
+    }
 
     res.json(updated);
 

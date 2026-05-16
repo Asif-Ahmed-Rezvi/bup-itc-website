@@ -1,10 +1,18 @@
 const Event = require("../../models/Event");
+const {
+  normalizeEventPayload,
+  serializeEvent
+} = require("../../utils/eventPayload");
+const {
+  getUploadedImagePath,
+  removeUploadedFile
+} = require("../../utils/uploadFiles");
 
 // @desc Get all events
 exports.getAllEventsAdmin = async (req, res) => {
   try {
     const events = await Event.find().sort({ date: -1 });
-    res.json(events);
+    res.json(events.map(serializeEvent));
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -14,7 +22,12 @@ exports.getAllEventsAdmin = async (req, res) => {
 exports.getSingleEventAdmin = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
-    res.json(event);
+
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+
+    res.json(serializeEvent(event));
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -22,45 +35,69 @@ exports.getSingleEventAdmin = async (req, res) => {
 
 // @desc Create event (with image upload)
 exports.createEventAdmin = async (req, res) => {
-  try {
-    const imagePath = req.file ? `/uploads/${req.file.filename}` : "";
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
 
-    const newEvent = new Event({
-      ...req.body,
-      image: imagePath
-    });
+  try {
+    const newEvent = new Event(
+      normalizeEventPayload({
+        ...req.body,
+        image: imagePath
+      })
+    );
 
     const savedEvent = await newEvent.save();
+    shouldCleanupNewImage = false;
 
     res.status(201).json(savedEvent);
 
   } catch (error) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: error.message });
   }
 };
 
 // @desc Update event
 exports.updateEventAdmin = async (req, res) => {
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
+
   try {
-    const updateData = { ...req.body };
+    const existingEvent = await Event.findById(req.params.id);
+
+    if (!existingEvent) {
+      await removeUploadedFile(imagePath);
+      return res.status(404).json({ message: "Event not found" });
+    }
+
+    const updateData = normalizeEventPayload({ ...req.body });
 
     if (req.file) {
-      updateData.image = `/uploads/${req.file.filename}`;
+      updateData.image = imagePath;
     }
 
     const updatedEvent = await Event.findByIdAndUpdate(
       req.params.id,
       updateData,
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
 
-    if (!updatedEvent) {
-      return res.status(404).json({ message: "Event not found" });
+    if (req.file) {
+      shouldCleanupNewImage = false;
+      await removeUploadedFile(existingEvent.image);
     }
 
     res.json(updatedEvent);
 
   } catch (error) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -73,6 +110,8 @@ exports.deleteEventAdmin = async (req, res) => {
     if (!deletedEvent) {
       return res.status(404).json({ message: "Event not found" });
     }
+
+    await removeUploadedFile(deletedEvent.image);
 
     res.json({ message: "Event deleted successfully" });
 

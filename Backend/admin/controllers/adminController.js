@@ -1,8 +1,7 @@
-const Admin = require("../models/Admin");
+const Admin = require("../../models/Admin");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
-const JWT_SECRET = "supersecretkey";
+const { JWT_SECRET } = require("../../config/env");
 
 exports.login = async (req, res) => {
 

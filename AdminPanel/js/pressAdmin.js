@@ -1,103 +1,114 @@
-const API_BASE =
-  (window.location.hostname === "localhost" ||
-   window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3000"
-    : window.location.origin;
+import { adminFetchForm, adminFetchJson } from "./adminApi.js";
 
-const API = `${API_BASE}/admin/press`;
+const API = "/admin/press";
 
 let editingId = null;
 
-// FETCH
+const form = document.getElementById("pressForm");
+const submitBtn = document.getElementById("submitBtn");
+
+function resetForm() {
+  editingId = null;
+  form.reset();
+  submitBtn.innerText = "Add Press";
+}
+
 async function fetchPress() {
-  const res = await fetch(API);
-  const data = await res.json();
+  try {
+    const data = await adminFetchJson(API);
+    const container = document.getElementById("pressList");
 
-  const container = document.getElementById("pressList");
-  container.innerHTML = "";
+    if (!data.length) {
+      container.innerHTML = "<p class='text-gray-400'>No press items added yet.</p>";
+      return;
+    }
 
-  data.forEach(item => {
-    const div = document.createElement("div");
+    container.innerHTML = data.map((item) => `
+      <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-white text-lg">${item.title}</h3>
+        <p class="text-gray-400">${item.date || "Date not set"}</p>
 
-    div.className = "bg-gray-800 p-4 rounded";
+        <div class="flex gap-2 mt-2">
+          <button onclick="editPress('${item._id}')" class="bg-yellow-500 px-3 py-1 rounded">
+            Edit
+          </button>
 
-    div.innerHTML = `
-      <h3 class="text-white text-lg">${item.title}</h3>
-      <p class="text-gray-400">${item.date}</p>
-
-      <div class="flex gap-2 mt-2">
-        <button onclick="editPress('${item._id}')"
-        class="bg-yellow-500 px-3 py-1 rounded">
-        Edit
-        </button>
-
-        <button onclick="deletePress('${item._id}')"
-        class="bg-red-500 px-3 py-1 rounded">
-        Delete
-        </button>
+          <button onclick="deletePress('${item._id}')" class="bg-red-500 px-3 py-1 rounded">
+            Delete
+          </button>
+        </div>
       </div>
-    `;
-
-    container.appendChild(div);
-  });
-}
-
-// EDIT
-async function editPress(id) {
-  const res = await fetch(`${API}/${id}`);
-  const item = await res.json();
-
-  editingId = item._id;
-
-  document.getElementById("title").value = item.title;
-  document.getElementById("description").value = item.description;
-  document.getElementById("date").value = item.date;
-  document.getElementById("category").value = item.category;
-
-  document.getElementById("submitBtn").innerText = "Update Press";
-}
-
-// SUBMIT
-document.getElementById("pressForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const formData = new FormData();
-
-  formData.append("title", document.getElementById("title").value);
-  formData.append("description", document.getElementById("description").value);
-  formData.append("date", document.getElementById("date").value);
-  formData.append("category", document.getElementById("category").value);
-
-  const file = document.getElementById("imageFile").files[0];
-  if (file) formData.append("image", file);
-
-  if (editingId) {
-    await fetch(`${API}/${editingId}`, {
-      method: "PUT",
-      body: formData
-    });
-
-    editingId = null;
-    document.getElementById("submitBtn").innerText = "Add Press";
-
-  } else {
-    await fetch(API, {
-      method: "POST",
-      body: formData
-    });
+    `).join("");
+  } catch (error) {
+    console.error("Failed to load press:", error);
+    document.getElementById("pressList").innerHTML =
+      "<p class='text-red-400'>Failed to load press items.</p>";
   }
+}
 
-  e.target.reset();
-  fetchPress();
+async function editPress(id) {
+  try {
+    const item = await adminFetchJson(`${API}/${id}`);
+
+    editingId = item._id;
+
+    document.getElementById("title").value = item.title || "";
+    document.getElementById("description").value = item.description || "";
+    document.getElementById("date").value = item.date || "";
+    document.getElementById("category").value = item.category || "";
+
+    submitBtn.innerText = "Update Press";
+  } catch (error) {
+    console.error("Failed to load press item:", error);
+  }
+}
+
+async function deletePress(id) {
+  try {
+    await adminFetchJson(`${API}/${id}`, {
+      method: "DELETE"
+    });
+
+    if (editingId === id) {
+      resetForm();
+    }
+
+    await fetchPress();
+  } catch (error) {
+    console.error("Failed to delete press item:", error);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  try {
+    const formData = new FormData();
+
+    formData.append("title", document.getElementById("title").value);
+    formData.append("description", document.getElementById("description").value);
+    formData.append("date", document.getElementById("date").value);
+    formData.append("category", document.getElementById("category").value);
+
+    const file = document.getElementById("imageFile").files[0];
+    if (file) {
+      formData.append("image", file);
+    }
+
+    if (editingId) {
+      await adminFetchForm(`${API}/${editingId}`, "PUT", formData);
+    } else {
+      await adminFetchForm(API, "POST", formData);
+    }
+
+    resetForm();
+    await fetchPress();
+  } catch (error) {
+    console.error("Failed to save press item:", error);
+  }
 });
 
-// DELETE
-async function deletePress(id) {
-  await fetch(`${API}/${id}`, {
-    method: "DELETE"
-  });
-
-  fetchPress();
-}
+window.editPress = editPress;
+window.deletePress = deletePress;
 
 fetchPress();

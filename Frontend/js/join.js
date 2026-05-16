@@ -1,4 +1,4 @@
-import API_BASE_URL from "./api.js";
+import { getSettings, submitRegistration } from "./api.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -6,9 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("registrationForm");
 
   try {
-
-    const res = await fetch(`${API_BASE_URL}/api/settings`);
-    const data = await res.json();
+    const data = await getSettings();
 
     if (data.registrationOpen) {
 
@@ -55,41 +53,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const joinForm = document.getElementById("joinForm");
-  console.log("FORM FOUND:", joinForm);
 
   if (joinForm) {
 
     joinForm.addEventListener("submit", async (e) => {
-
-      console.log("SUBMIT CLICKED");
       e.preventDefault();
 
       const formData = new FormData(joinForm);
       const data = Object.fromEntries(formData.entries());
 
       try {
+        const result = await submitRegistration(data);
 
-        const res = await fetch(`${API_BASE_URL}/api/registration`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(data)
-        });
+        document.getElementById("formMessage").innerHTML =
+          `<span class='text-green-400'>${result.message}</span>`;
 
-        if (res.ok) {
-
-          document.getElementById("formMessage").innerHTML =
-            "<span class='text-green-400'>Application submitted successfully.</span>";
-
-          joinForm.reset();
-
-        } else {
-
-          document.getElementById("formMessage").innerHTML =
-            "<span class='text-red-400'>Submission failed. Please try again.</span>";
-
-        }
+        joinForm.reset();
 
       } catch (err) {
 

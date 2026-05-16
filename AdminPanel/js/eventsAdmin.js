@@ -1,166 +1,172 @@
-const API_BASE =
-  (window.location.hostname === "localhost" ||
-   window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3000"
-    : window.location.origin;
+import { adminFetchForm, adminFetchJson } from "./adminApi.js";
 
-const API = `${API_BASE}/admin/events`;
+const API = "/admin/events";
 
 let editingId = null;
 
-// ✅ Image Upload Elements
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("image");
 const preview = document.getElementById("previewImage");
+const form = document.getElementById("eventForm");
+const submitBtn = document.getElementById("submitBtn");
 
-// Click to choose
 dropZone.addEventListener("click", () => fileInput.click());
 
-// File select
 fileInput.addEventListener("change", () => {
   handleFile(fileInput.files[0]);
 });
 
-// Drag over
-dropZone.addEventListener("dragover", (e) => {
-  e.preventDefault();
+dropZone.addEventListener("dragover", (event) => {
+  event.preventDefault();
   dropZone.classList.add("border-blue-500");
 });
 
-// Drag leave
 dropZone.addEventListener("dragleave", () => {
   dropZone.classList.remove("border-blue-500");
 });
 
-// Drop
-dropZone.addEventListener("drop", (e) => {
-  e.preventDefault();
+dropZone.addEventListener("drop", (event) => {
+  event.preventDefault();
   dropZone.classList.remove("border-blue-500");
 
-  const file = e.dataTransfer.files[0];
-  fileInput.files = e.dataTransfer.files;
+  const file = event.dataTransfer.files[0];
+  fileInput.files = event.dataTransfer.files;
 
   handleFile(file);
 });
 
-// Preview
 function handleFile(file) {
-  if (!file) return;
+  if (!file) {
+    return;
+  }
 
   const reader = new FileReader();
 
-  reader.onload = (e) => {
-    preview.src = e.target.result;
+  reader.onload = (event) => {
+    preview.src = event.target.result;
     preview.classList.remove("hidden");
   };
 
   reader.readAsDataURL(file);
 }
 
-
-// ✅ Fetch events
-async function fetchEvents() {
-  const res = await fetch(API);
-  const data = await res.json();
-
-  const container = document.getElementById("eventsList");
-  container.innerHTML = "";
-
-  data.forEach(event => {
-    const div = document.createElement("div");
-    div.className = "bg-gray-800 p-4 rounded";
-
-    div.innerHTML = `
-      <h3 class="text-white text-lg font-semibold">${event.title}</h3>
-      <p class="text-gray-400">${new Date(event.date).toLocaleDateString()}</p>
-
-      <div class="flex gap-2 mt-2">
-        <button onclick="editEvent('${event._id}')"
-        class="bg-yellow-500 px-3 py-1 rounded">
-        Edit
-        </button>
-
-        <button onclick="deleteEvent('${event._id}')"
-        class="bg-red-500 px-3 py-1 rounded">
-        Delete
-        </button>
-      </div>
-    `;
-
-    container.appendChild(div);
-  });
-}
-
-
-// ✅ Edit
-async function editEvent(id) {
-  const res = await fetch(`${API}/${id}`);
-  const event = await res.json();
-
-  editingId = event._id;
-
-  document.getElementById("title").value = event.title || "";
-  document.getElementById("description").value = event.description || "";
-  document.getElementById("date").value = event.date?.split("T")[0] || "";
-  document.getElementById("time").value = event.time || "";
-  document.getElementById("location").value = event.location || "";
-  document.getElementById("tags").value = event.tags?.join(", ") || "";
-  document.getElementById("attendees").value = event.attendees || "";
-
-  document.getElementById("submitBtn").innerText = "Update Event";
-}
-
-
-// ✅ Submit
-document.getElementById("eventForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const formData = new FormData();
-
-  formData.append("title", document.getElementById("title").value);
-  formData.append("description", document.getElementById("description").value);
-  formData.append("date", document.getElementById("date").value);
-  formData.append("time", document.getElementById("time").value);
-  formData.append("location", document.getElementById("location").value);
-  formData.append("tags", document.getElementById("tags").value);
-  formData.append("attendees", document.getElementById("attendees").value);
-
-  const file = fileInput.files[0];
-  if (file) {
-    formData.append("image", file);
-  }
-
-  if (editingId) {
-    await fetch(`${API}/${editingId}`, {
-      method: "PUT",
-      body: formData
-    });
-
-    editingId = null;
-    document.getElementById("submitBtn").innerText = "Add Event";
-
-  } else {
-    await fetch(API, {
-      method: "POST",
-      body: formData
-    });
-  }
-
-  e.target.reset();
+function resetForm() {
+  editingId = null;
+  form.reset();
   preview.classList.add("hidden");
-  fetchEvents();
+  preview.removeAttribute("src");
+  submitBtn.innerText = "Add Event";
+}
+
+function normalizeTagsForInput(tags) {
+  if (Array.isArray(tags)) {
+    return tags.join(", ");
+  }
+
+  return tags || "";
+}
+
+async function fetchEvents() {
+  try {
+    const data = await adminFetchJson(API);
+    const container = document.getElementById("eventsList");
+
+    if (!data.length) {
+      container.innerHTML = "<p class='text-gray-400'>No events added yet.</p>";
+      return;
+    }
+
+    container.innerHTML = data.map((event) => `
+      <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-white text-lg font-semibold">${event.title}</h3>
+        <p class="text-gray-400">${event.date || "Date not set"}</p>
+
+        <div class="flex gap-2 mt-2">
+          <button onclick="editEvent('${event._id}')" class="bg-yellow-500 px-3 py-1 rounded">
+            Edit
+          </button>
+
+          <button onclick="deleteEvent('${event._id}')" class="bg-red-500 px-3 py-1 rounded">
+            Delete
+          </button>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    console.error("Failed to load events:", error);
+    document.getElementById("eventsList").innerHTML =
+      "<p class='text-red-400'>Failed to load events.</p>";
+  }
+}
+
+async function editEvent(id) {
+  try {
+    const event = await adminFetchJson(`${API}/${id}`);
+
+    editingId = event._id;
+
+    document.getElementById("title").value = event.title || "";
+    document.getElementById("description").value = event.description || "";
+    document.getElementById("date").value = event.date || "";
+    document.getElementById("time").value = event.time || "";
+    document.getElementById("location").value = event.location || "";
+    document.getElementById("tags").value = normalizeTagsForInput(event.tags);
+    document.getElementById("attendees").value = event.attendees || "";
+
+    submitBtn.innerText = "Update Event";
+  } catch (error) {
+    console.error("Failed to load event:", error);
+  }
+}
+
+async function deleteEvent(id) {
+  try {
+    await adminFetchJson(`${API}/${id}`, {
+      method: "DELETE"
+    });
+
+    if (editingId === id) {
+      resetForm();
+    }
+
+    await fetchEvents();
+  } catch (error) {
+    console.error("Failed to delete event:", error);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  try {
+    const formData = new FormData();
+
+    formData.append("title", document.getElementById("title").value);
+    formData.append("description", document.getElementById("description").value);
+    formData.append("date", document.getElementById("date").value);
+    formData.append("time", document.getElementById("time").value);
+    formData.append("location", document.getElementById("location").value);
+    formData.append("tags", document.getElementById("tags").value);
+    formData.append("attendees", document.getElementById("attendees").value);
+
+    if (fileInput.files[0]) {
+      formData.append("image", fileInput.files[0]);
+    }
+
+    if (editingId) {
+      await adminFetchForm(`${API}/${editingId}`, "PUT", formData);
+    } else {
+      await adminFetchForm(API, "POST", formData);
+    }
+
+    resetForm();
+    await fetchEvents();
+  } catch (error) {
+    console.error("Failed to save event:", error);
+  }
 });
 
+window.editEvent = editEvent;
+window.deleteEvent = deleteEvent;
 
-// ✅ Delete
-async function deleteEvent(id) {
-  await fetch(`${API}/${id}`, {
-    method: "DELETE"
-  });
-
-  fetchEvents();
-}
-
-
-// Load
 fetchEvents();

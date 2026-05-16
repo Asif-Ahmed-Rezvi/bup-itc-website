@@ -5,9 +5,6 @@ const Registration = require("../models/Registration");
 ========================= */
 exports.submitRegistration = async (req, res) => {
   try {
-
-    console.log("Incoming Data:", req.body);
-
     const {
       name,
       studentId,
@@ -16,7 +13,8 @@ exports.submitRegistration = async (req, res) => {
       email,
       phone,
       skills,
-      motivation
+      motivation,
+      portfolio
     } = req.body;
 
     const registration = new Registration({
@@ -27,22 +25,19 @@ exports.submitRegistration = async (req, res) => {
       email,
       phone,
       skills,
-      motivation
+      motivation,
+      portfolio
     });
 
     await registration.save();
 
     res.status(201).json({
-      success: true,
-      message: "Application submitted successfully"
+      message: "Application submitted successfully",
+      registration
     });
 
   } catch (error) {
-
-    console.error("Registration Error:", error);
-
     res.status(500).json({
-      success: false,
       message: "Server error"
     });
 
@@ -81,8 +76,17 @@ exports.updateStatus = async (req, res) => {
     const registration = await Registration.findByIdAndUpdate(
       req.params.id,
       { status },
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
+
+    if (!registration) {
+      return res.status(404).json({
+        message: "Application not found"
+      });
+    }
 
     res.json(registration);
 
@@ -129,9 +133,6 @@ exports.checkStatus = async (req, res) => {
     });
 
   } catch (error) {
-
-    console.error("Check Status Error:", error);
-
     res.status(500).json({
       message: "Server error"
     });

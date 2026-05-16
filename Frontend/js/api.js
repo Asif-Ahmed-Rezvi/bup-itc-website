@@ -4,20 +4,29 @@ const API_BASE_URL =
     ? "http://localhost:3000"
     : window.location.origin;
 
-/* ✅ ADD THIS LINE */
 export default API_BASE_URL;
 
+export function resolveImageUrl(imagePath, fallbackImage) {
+  if (!imagePath) {
+    return fallbackImage;
+  }
+
+  return imagePath.startsWith("/uploads")
+    ? `${API_BASE_URL}${imagePath}`
+    : imagePath;
+}
 
 /* Generic request helper */
 async function request(endpoint, options = {}) {
-
   const res = await fetch(`${API_BASE_URL}${endpoint}`, options);
+  const isJson = res.headers.get("content-type")?.includes("application/json");
+  const data = isJson ? await res.json() : null;
 
   if (!res.ok) {
-    throw new Error(`API error: ${res.status}`);
+    throw new Error(data?.message || `API error: ${res.status}`);
   }
 
-  return res.json();
+  return data;
 }
 
 /* Events */

@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
+const adminAuth = require("../middleware/adminAuth");
+const { storage } = require("../../utils/uploadFiles");
 
 const {
   getAllExecutivesAdmin,
@@ -10,21 +12,14 @@ const {
   deleteExecutiveAdmin
 } = require("../controllers/adminExecutivesController");
 
-// multer config
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads/"),
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + "-" + file.originalname)
-});
-
 const upload = multer({ storage });
 
-router.get("/", getAllExecutivesAdmin);
-router.get("/:id", getSingleExecutiveAdmin);
+router.get("/", adminAuth, getAllExecutivesAdmin);
+router.get("/:id", adminAuth, getSingleExecutiveAdmin);
 
-router.post("/", upload.single("image"), createExecutiveAdmin);
-router.put("/:id", upload.single("image"), updateExecutiveAdmin);
+router.post("/", adminAuth, upload.single("image"), createExecutiveAdmin);
+router.put("/:id", adminAuth, upload.single("image"), updateExecutiveAdmin);
 
-router.delete("/:id", deleteExecutiveAdmin);
+router.delete("/:id", adminAuth, deleteExecutiveAdmin);
 
 module.exports = router;

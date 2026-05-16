@@ -28,9 +28,20 @@ and hands-on learning experiences.
 
 <div class="flex space-x-4">
 
-<a href="#" class="hover:text-white transition">Facebook</a>
-<a href="#" class="hover:text-white transition">LinkedIn</a>
-<a href="#" class="hover:text-white transition">GitHub</a>
+<a href="https://www.facebook.com/share/1DpacDC5zB/"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="hover:text-white transition">
+   Facebook
+</a>
+
+<a href="#" class="hover:text-white transition">
+   LinkedIn
+</a>
+
+<a href="#" class="hover:text-white transition">
+   GitHub
+</a>
 
 </div>
 

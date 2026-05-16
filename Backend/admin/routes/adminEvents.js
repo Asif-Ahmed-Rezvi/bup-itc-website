@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
+const adminAuth = require("../middleware/adminAuth");
+const { storage } = require("../../utils/uploadFiles");
 
 const {
   getAllEventsAdmin,
@@ -10,25 +12,15 @@ const {
   deleteEventAdmin
 } = require("../controllers/adminEventsController");
 
-// storage config
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  }
-});
-
 const upload = multer({ storage });
 
 // routes
-router.get("/", getAllEventsAdmin);
-router.get("/:id", getSingleEventAdmin);
+router.get("/", adminAuth, getAllEventsAdmin);
+router.get("/:id", adminAuth, getSingleEventAdmin);
 
-router.post("/", upload.single("image"), createEventAdmin);
-router.put("/:id", upload.single("image"), updateEventAdmin);
+router.post("/", adminAuth, upload.single("image"), createEventAdmin);
+router.put("/:id", adminAuth, upload.single("image"), updateEventAdmin);
 
-router.delete("/:id", deleteEventAdmin);
+router.delete("/:id", adminAuth, deleteEventAdmin);
 
 module.exports = router;

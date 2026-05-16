@@ -1,4 +1,8 @@
 const Alumni = require("../../models/Alumni");
+const {
+  getUploadedImagePath,
+  removeUploadedFile
+} = require("../../utils/uploadFiles");
 
 /* ================= GET ALL ================= */
 exports.getAllAlumniAdmin = async (req, res) => {
@@ -14,6 +18,11 @@ exports.getAllAlumniAdmin = async (req, res) => {
 exports.getSingleAlumniAdmin = async (req, res) => {
   try {
     const alumni = await Alumni.findById(req.params.id);
+
+    if (!alumni) {
+      return res.status(404).json({ message: "Alumni not found" });
+    }
+
     res.json(alumni);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -22,29 +31,43 @@ exports.getSingleAlumniAdmin = async (req, res) => {
 
 /* ================= CREATE ================= */
 exports.createAlumniAdmin = async (req, res) => {
-  try {
-    console.log("BODY:", req.body); // 🔥 DEBUG
-    console.log("FILE:", req.file); // 🔥 DEBUG
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
 
+  try {
     const alumni = new Alumni({
-      name: req.body.name || "",        // ✅ FIX
+      name: req.body.name || "",
       position: req.body.position || "",
       batch: req.body.batch || "",
       linkedin: req.body.linkedin || "",
-      image: req.file ? `/uploads/${req.file.filename}` : ""
+      image: imagePath
     });
 
     const saved = await alumni.save();
-    res.json(saved);
+    shouldCleanupNewImage = false;
+    res.status(201).json(saved);
 
   } catch (err) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: err.message });
   }
 };
 
 /* ================= UPDATE ================= */
 exports.updateAlumniAdmin = async (req, res) => {
+  const imagePath = getUploadedImagePath(req.file);
+  let shouldCleanupNewImage = Boolean(req.file);
+
   try {
+    const existingAlumni = await Alumni.findById(req.params.id);
+
+    if (!existingAlumni) {
+      await removeUploadedFile(imagePath);
+      return res.status(404).json({ message: "Alumni not found" });
+    }
+
     const updatedData = {
       name: req.body.name || "",
       position: req.body.position || "",
@@ -53,18 +76,29 @@ exports.updateAlumniAdmin = async (req, res) => {
     };
 
     if (req.file) {
-      updatedData.image = `/uploads/${req.file.filename}`;
+      updatedData.image = imagePath;
     }
 
     const updated = await Alumni.findByIdAndUpdate(
       req.params.id,
       updatedData,
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
+
+    if (req.file) {
+      shouldCleanupNewImage = false;
+      await removeUploadedFile(existingAlumni.image);
+    }
 
     res.json(updated);
 
   } catch (err) {
+    if (shouldCleanupNewImage) {
+      await removeUploadedFile(imagePath);
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -72,7 +106,14 @@ exports.updateAlumniAdmin = async (req, res) => {
 /* ================= DELETE ================= */
 exports.deleteAlumniAdmin = async (req, res) => {
   try {
-    await Alumni.findByIdAndDelete(req.params.id);
+    const deleted = await Alumni.findByIdAndDelete(req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Alumni not found" });
+    }
+
+    await removeUploadedFile(deleted.image);
+
     res.json({ message: "Deleted successfully" });
   } catch (err) {
     res.status(500).json({ message: err.message });

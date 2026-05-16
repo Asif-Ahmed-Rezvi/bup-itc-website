@@ -1,29 +1,78 @@
 const Event = require("../models/Event");
 
-/* GET ALL EVENTS (Newest First) */
+const {
+  normalizeEventPayload,
+  serializeEvent
+} = require("../utils/eventPayload");
+
+
+/* GET ALL EVENTS */
 exports.getEvents = async (req, res) => {
+
   try {
+
     const events = await Event.find().sort({ date: -1 });
 
-    // ✅ RETURN CLEAN ARRAY (NO WRAPPER)
-    res.json(events);
+    res.json(events.map(serializeEvent));
 
   } catch (error) {
-    res.status(500).json({ message: "Failed to fetch events" });
+
+    res.status(500).json({
+      message: "Failed to fetch events"
+    });
+
   }
+
+};
+
+
+/* GET SINGLE EVENT */
+exports.getSingleEvent = async (req, res) => {
+
+  try {
+
+    const event = await Event.findById(req.params.id);
+
+    if (!event) {
+
+      return res.status(404).json({
+        message: "Event not found"
+      });
+
+    }
+
+    res.json(serializeEvent(event));
+
+  } catch (error) {
+
+    res.status(500).json({
+      message: "Failed to fetch event"
+    });
+
+  }
+
 };
 
 
 /* CREATE EVENT */
 exports.createEvent = async (req, res) => {
+
   try {
-    const event = new Event(req.body);
+
+    const event = new Event(
+      normalizeEventPayload(req.body)
+    );
 
     await event.save();
 
     res.status(201).json(event);
 
   } catch (error) {
-    res.status(500).json({ message: "Failed to create event" });
+
+    res.status(500).json({
+      message: "Failed to create event"
+    });
+
   }
+
 };

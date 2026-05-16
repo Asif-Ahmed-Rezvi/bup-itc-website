@@ -1,3 +1,4 @@
+import { getExecutives } from "./api.js";
 import { createExecutiveCard } from "./cards/executiveCard.js";
 
 async function loadExecutives() {
@@ -5,10 +6,7 @@ async function loadExecutives() {
   if (!container) return;
 
   try {
-    const response = await fetch("http://localhost:3000/api/executives");
-    const result = await response.json();
-
-    let executives = result.data || [];
+    let executives = await getExecutives();
 
     // ✅ NEW: Detect homepage using data attribute (consistent system)
     const isHome = document.body.dataset.page === "home";

@@ -3,6 +3,7 @@ const cors = require("cors");
 const path = require("path");
 
 const connectDB = require("./config/db");
+const { PORT } = require("./config/env");
 
 /* Public routes */
 const eventsRoutes = require("./routes/events");
@@ -69,8 +70,6 @@ app.use((req, res) => {
 });
 
 /* Start server */
-const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

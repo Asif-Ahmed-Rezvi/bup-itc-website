@@ -7,11 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!container) return;
 
   try {
-
-    const result = await getAlumni();
-    if (!result.success) throw new Error("API failed");
-
-    const alumni = result.data || [];
+    const alumni = await getAlumni();
 
     container.innerHTML = "";
 
@@ -52,23 +48,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       /* ================= CREATE CARDS ================= */
       members.forEach(member => {
-
-        const API_BASE =
-          window.location.hostname === "localhost" ||
-          window.location.hostname === "127.0.0.1"
-            ? "http://localhost:3000"
-            : window.location.origin;
-
-        const imageUrl = member.image
-          ? member.image.startsWith("/uploads")
-            ? `${API_BASE}${member.image}`
-            : member.image
-          : "../assets/images/executives/default.jpg";
-
         const card = createExecutiveCard({
           name: member.name,
           position: member.position,
-          image: imageUrl,
+          batch: member.batch,
+          image: member.image,
           linkedin: member.linkedin
         });
 

@@ -1,110 +1,115 @@
-const API_BASE =
-  (window.location.hostname === "localhost" ||
-   window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3000"
-    : window.location.origin;
+import { adminFetchForm, adminFetchJson } from "./adminApi.js";
 
-const API = `${API_BASE}/admin/alumni`;
+const API = "/admin/alumni";
 
 let editingId = null;
 
-/* ================= FETCH ================= */
-async function fetchAlumni() {
-  const res = await fetch(API);
-  const data = await res.json();
+const form = document.getElementById("alumniForm");
+const submitBtn = document.getElementById("submitBtn");
 
-  const container = document.getElementById("alumniList");
-  container.innerHTML = "";
-
-  data.forEach(person => {
-    const div = document.createElement("div");
-    div.className = "bg-gray-800 p-4 rounded";
-
-    div.innerHTML = `
-      <h3 class="text-white text-lg font-semibold">${person.name || "No Name"}</h3>
-      <p class="text-gray-400">${person.position || ""}</p>
-
-      <div class="flex gap-2 mt-2">
-        <button onclick="editAlumni('${person._id}')"
-        class="bg-yellow-500 px-3 py-1 rounded">
-        Edit
-        </button>
-
-        <button onclick="deleteAlumni('${person._id}')"
-        class="bg-red-500 px-3 py-1 rounded">
-        Delete
-        </button>
-      </div>
-    `;
-
-    container.appendChild(div);
-  });
+function resetForm() {
+  editingId = null;
+  form.reset();
+  submitBtn.innerText = "Add Alumni";
 }
 
-/* ================= ADD / UPDATE ================= */
-document.getElementById("alumniForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function fetchAlumni() {
+  try {
+    const data = await adminFetchJson(API);
+    const container = document.getElementById("alumniList");
 
-  const formData = new FormData();
+    if (!data.length) {
+      container.innerHTML = "<p class='text-gray-400'>No alumni added yet.</p>";
+      return;
+    }
 
-  // 🔴 CRITICAL FIX
-  const name = document.getElementById("name").value;
+    container.innerHTML = data.map((person) => `
+      <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-white text-lg font-semibold">${person.name || "No Name"}</h3>
+        <p class="text-gray-400">${person.position || ""}</p>
+        <p class="text-gray-500 text-sm">${person.batch || ""}</p>
 
-  console.log("Sending name:", name); // DEBUG
+        <div class="flex gap-2 mt-2">
+          <button onclick="editAlumni('${person._id}')" class="bg-yellow-500 px-3 py-1 rounded">
+            Edit
+          </button>
 
-  formData.append("name", name);
-  formData.append("position", document.getElementById("position").value);
-  formData.append("batch", document.getElementById("batch").value);
-  formData.append("linkedin", document.getElementById("linkedin").value);
-
-  const fileInput = document.getElementById("imageFile");
-  if (fileInput.files[0]) {
-    formData.append("image", fileInput.files[0]);
+          <button onclick="deleteAlumni('${person._id}')" class="bg-red-500 px-3 py-1 rounded">
+            Delete
+          </button>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    console.error("Failed to load alumni:", error);
+    document.getElementById("alumniList").innerHTML =
+      "<p class='text-red-400'>Failed to load alumni.</p>";
   }
+}
 
-  if (editingId) {
-    await fetch(`${API}/${editingId}`, {
-      method: "PUT",
-      body: formData
+async function editAlumni(id) {
+  try {
+    const data = await adminFetchJson(`${API}/${id}`);
+
+    editingId = data._id;
+
+    document.getElementById("name").value = data.name || "";
+    document.getElementById("position").value = data.position || "";
+    document.getElementById("batch").value = data.batch || "";
+    document.getElementById("linkedin").value = data.linkedin || "";
+
+    submitBtn.innerText = "Update Alumni";
+  } catch (error) {
+    console.error("Failed to load alumni:", error);
+  }
+}
+
+async function deleteAlumni(id) {
+  try {
+    await adminFetchJson(`${API}/${id}`, {
+      method: "DELETE"
     });
 
-    editingId = null;
-    document.getElementById("submitBtn").innerText = "Add Alumni";
+    if (editingId === id) {
+      resetForm();
+    }
 
-  } else {
-    await fetch(API, {
-      method: "POST",
-      body: formData
-    });
+    await fetchAlumni();
+  } catch (error) {
+    console.error("Failed to delete alumni:", error);
   }
+}
 
-  e.target.reset();
-  fetchAlumni();
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  try {
+    const formData = new FormData();
+
+    formData.append("name", document.getElementById("name").value);
+    formData.append("position", document.getElementById("position").value);
+    formData.append("batch", document.getElementById("batch").value);
+    formData.append("linkedin", document.getElementById("linkedin").value);
+
+    const fileInput = document.getElementById("imageFile");
+    if (fileInput.files[0]) {
+      formData.append("image", fileInput.files[0]);
+    }
+
+    if (editingId) {
+      await adminFetchForm(`${API}/${editingId}`, "PUT", formData);
+    } else {
+      await adminFetchForm(API, "POST", formData);
+    }
+
+    resetForm();
+    await fetchAlumni();
+  } catch (error) {
+    console.error("Failed to save alumni:", error);
+  }
 });
 
-/* ================= DELETE ================= */
-async function deleteAlumni(id) {
-  await fetch(`${API}/${id}`, {
-    method: "DELETE"
-  });
+window.editAlumni = editAlumni;
+window.deleteAlumni = deleteAlumni;
 
-  fetchAlumni();
-}
-
-/* ================= EDIT ================= */
-async function editAlumni(id) {
-  const res = await fetch(`${API}/${id}`);
-  const data = await res.json();
-
-  editingId = data._id;
-
-  document.getElementById("name").value = data.name || "";
-  document.getElementById("position").value = data.position || "";
-  document.getElementById("batch").value = data.batch || "";
-  document.getElementById("linkedin").value = data.linkedin || "";
-
-  document.getElementById("submitBtn").innerText = "Update Alumni";
-}
-
-/* ================= INIT ================= */
 fetchAlumni();

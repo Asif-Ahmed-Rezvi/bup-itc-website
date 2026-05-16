@@ -1,14 +1,7 @@
+import { resolveImageUrl } from "../api.js";
+
 export function createPressCard(item, isHome) {
-
-const API_BASE =
-  (window.location.hostname === "localhost" ||
-   window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3000"
-    : window.location.origin;
-
-const imageUrl = item.image
-  ? `${API_BASE}${item.image}`
-  : "https://picsum.photos/600/400";
+const imageUrl = resolveImageUrl(item.image, "https://picsum.photos/600/400");
 
 // 🔹 Truncate description (preview)
 const fullText = item.description || "";

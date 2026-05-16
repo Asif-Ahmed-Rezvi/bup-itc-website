@@ -1,6 +1,5 @@
 const jwt = require("jsonwebtoken");
-
-const JWT_SECRET = "supersecretkey";
+const { JWT_SECRET } = require("../../config/env");
 
 module.exports = function (req, res, next) {
 
